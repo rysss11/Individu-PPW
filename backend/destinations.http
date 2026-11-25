@@ -6,7 +6,7 @@ Accept: application/json
 GET http://localhost:3001/destinations/1
 Accept: application/json
 
-### 3. POST Tambah Destinasi Wisata Baru ke Database Supabase
+### 3. POST Tambah Destinasi Wisata Baru ke Database PostgreSQL
 POST http://localhost:3001/destinations
 Content-Type: application/json
 
@@ -28,3 +28,11 @@ Content-Type: application/json
 
 ### 5. DELETE Hapus Data Destinasi Wisata
 DELETE http://localhost:3001/destinations/4
+
+### 6. GET Filter Destinasi berdasarkan Tag dan Search (Query Lanjutan: where)
+GET http://localhost:3001/destinations?tag=Laut&search=Raja
+Accept: application/json
+
+### 7. GET Statistik Destinasi Wisata (Query Lanjutan: count & groupBy)
+GET http://localhost:3001/destinations/stats
+Accept: application/json

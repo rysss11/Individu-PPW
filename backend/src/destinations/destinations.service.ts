@@ -10,10 +10,45 @@ const DEFAULT_IMAGE =
 export class DestinationsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
+  findAll(tag?: string, search?: string) {
+    const trimmedSearch = search?.trim();
+    const where: Record<string, unknown> = {};
+
+    if (tag && tag !== 'Semua') {
+      where.tag = tag;
+    }
+
+    if (trimmedSearch) {
+      where.OR = [
+        { name: { contains: trimmedSearch, mode: 'insensitive' } },
+        { location: { contains: trimmedSearch, mode: 'insensitive' } },
+        { description: { contains: trimmedSearch, mode: 'insensitive' } },
+      ];
+    }
+
     return this.prisma.destination.findMany({
+      where,
       orderBy: { id: 'asc' },
     });
+  }
+
+  async getStats() {
+    const [total, grouped] = await Promise.all([
+      this.prisma.destination.count(),
+      this.prisma.destination.groupBy({
+        by: ['tag'],
+        _count: { tag: true },
+        orderBy: { tag: 'asc' },
+      }),
+    ]);
+
+    return {
+      total,
+      byTag: grouped.map((item) => ({
+        tag: item.tag,
+        count: item._count.tag,
+      })),
+    };
   }
 
   async findOne(id: number) {

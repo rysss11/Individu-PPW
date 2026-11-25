@@ -272,20 +272,48 @@ main.container {
     overflow: visible;
   }
   .intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .stats-bar {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .stats-badge,
+  .btn-ghost,
+  .btn-toggle-form {
+    white-space: nowrap;
+  }
+  .form-row,
+  .form-row-bottom {
     grid-template-columns: 1fr;
-    gap: 16px;
+  }
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-search {
+    width: 100%;
+    min-width: 0;
   }
   .nav,
   .header-cta {
     display: none;
   }
   .bento {
+    max-height: none;
     grid-template-columns: 1fr;
     grid-template-rows: none;
     grid-auto-rows: 320px;
   }
   .bento > :first-child {
     grid-row: auto;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 280px;
   }
 }
 
@@ -357,6 +385,87 @@ main.container {
 .card:hover .card-arrow {
   background: var(--ink);
   color: #fff;
+}
+
+.card-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.card-action-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.card-action-btn:hover {
+  background: #fff;
+  color: var(--ink);
+  transform: scale(1.06);
+}
+
+.card-action-delete:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.filter-search {
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  min-width: 220px;
+  outline: none;
+}
+
+.filter-search:focus {
+  border-color: var(--ink);
 }
 
 .card-body {

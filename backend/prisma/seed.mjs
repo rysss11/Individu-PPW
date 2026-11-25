@@ -36,7 +36,7 @@ async function main() {
         },
       ],
     });
-    console.log('Seeded 3 destinations into Supabase!');
+    console.log('Seeded 3 destinations into PostgreSQL!');
   } else {
     console.log(`Database already has ${count} destinations.`);
   }

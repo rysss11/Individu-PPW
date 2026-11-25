@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { DestinationsService } from './destinations.service.js';
 import { CreateDestinationDto } from './dto/create-destination.dto.js';
@@ -17,8 +18,13 @@ export class DestinationsController {
   constructor(private readonly destinationsService: DestinationsService) {}
 
   @Get()
-  findAll() {
-    return this.destinationsService.findAll();
+  findAll(@Query('tag') tag?: string, @Query('search') search?: string) {
+    return this.destinationsService.findAll(tag, search);
+  }
+
+  @Get('stats')
+  getStats() {
+    return this.destinationsService.getStats();
   }
 
   @Get(':id')

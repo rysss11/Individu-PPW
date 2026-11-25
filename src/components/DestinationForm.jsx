@@ -1,26 +1,56 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const DEFAULT_IMAGE =
   'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=1000&q=80';
 
-export default function DestinationForm({ onAddDestination }) {
+export default function DestinationForm({
+  onAddDestination,
+  editingDestination,
+  onUpdateDestination,
+  onCancelEdit,
+}) {
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [tag, setTag] = useState('Alam');
   const [image, setImage] = useState('');
   const [description, setDescription] = useState('');
 
+  useEffect(() => {
+    if (editingDestination) {
+      setName(editingDestination.name ?? '');
+      setLocation(editingDestination.location ?? '');
+      setTag(editingDestination.tag ?? 'Alam');
+      setImage(editingDestination.image ?? '');
+      setDescription(editingDestination.description ?? '');
+    } else {
+      setName('');
+      setLocation('');
+      setTag('Alam');
+      setImage('');
+      setDescription('');
+    }
+  }, [editingDestination]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!name.trim() || !location.trim() || !description.trim()) return;
 
-    onAddDestination({
-      id: Date.now(),
+    const payload = {
       name: name.trim(),
       location: location.trim(),
       tag,
       image: image.trim() || DEFAULT_IMAGE,
       description: description.trim(),
+    };
+
+    if (editingDestination && onUpdateDestination) {
+      onUpdateDestination(editingDestination.id, payload);
+      return;
+    }
+
+    onAddDestination({
+      id: Date.now(),
+      ...payload,
     });
 
     setName('');
@@ -70,8 +100,17 @@ export default function DestinationForm({ onAddDestination }) {
           required
         />
         <button type="submit" className="button">
-          Tambah
+          {editingDestination ? 'Simpan Perubahan' : 'Tambah'}
         </button>
+        {editingDestination && (
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={onCancelEdit}
+          >
+            Batal
+          </button>
+        )}
       </div>
     </form>
   );

@@ -10,22 +10,32 @@ import Footer from './components/Footer';
 // Endpoint API menuju Backend NestJS + Supabase (http://localhost:3001/destinations)
 // Jika ingin pakai mock lokal tanpa menyalakan backend, ubah menjadi: '/destinations.json'
 const API_ENDPOINT = 'http://localhost:3001/destinations';
+const TAG_OPTIONS = ['Semua', 'Laut', 'Gunung', 'Budaya', 'Alam'];
 
 export default function App() {
   const [destinations, setDestinations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [editingDestination, setEditingDestination] = useState(null);
+  const [selectedTag, setSelectedTag] = useState('Semua');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const fetchDestinations = async () => {
+  const fetchDestinations = async (tag = selectedTag, search = searchQuery) => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(API_ENDPOINT);
+      const params = new URLSearchParams();
+      if (tag && tag !== 'Semua') params.set('tag', tag);
+      if (search.trim()) params.set('search', search.trim());
+
+      const queryString = params.toString();
+      const url = queryString ? `${API_ENDPOINT}?${queryString}` : API_ENDPOINT;
+      const response = await fetch(url);
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status} — ${API_ENDPOINT}`);
+        throw new Error(`HTTP ${response.status} — ${url}`);
       }
 
       const data = await response.json();
@@ -38,8 +48,8 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetchDestinations();
-  }, []);
+    fetchDestinations(selectedTag, searchQuery);
+  }, [selectedTag, searchQuery]);
 
   const handleAddDestination = async (newPlace) => {
     if (API_ENDPOINT.startsWith('http')) {
@@ -56,8 +66,7 @@ export default function App() {
           }),
         });
         if (res.ok) {
-          const created = await res.json();
-          setDestinations((prev) => [...prev, created]);
+          await fetchDestinations();
           setShowForm(false);
           return;
         }
@@ -67,6 +76,59 @@ export default function App() {
     }
     setDestinations((prev) => [...prev, newPlace]);
     setShowForm(false);
+  };
+
+  const handleUpdateDestination = async (id, updatedPlace) => {
+    try {
+      const res = await fetch(`${API_ENDPOINT}/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedPlace),
+      });
+      if (!res.ok) {
+        throw new Error(`Gagal mengubah data (HTTP ${res.status})`);
+      }
+      const updated = await res.json();
+      setDestinations((prev) =>
+        prev.map((item) => (item.id === id ? updated : item)),
+      );
+      setEditingDestination(null);
+      setShowForm(false);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleDeleteDestination = async (place) => {
+    try {
+      const res = await fetch(`${API_ENDPOINT}/${place.id}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        throw new Error(`Gagal menghapus data (HTTP ${res.status})`);
+      }
+      setDestinations((prev) => prev.filter((item) => item.id !== place.id));
+      if (editingDestination?.id === place.id) {
+        setEditingDestination(null);
+        setShowForm(false);
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleStartEdit = (place) => {
+    setEditingDestination(place);
+    setShowForm(true);
+  };
+
+  const handleToggleForm = () => {
+    if (showForm) {
+      setEditingDestination(null);
+      setShowForm(false);
+    } else {
+      setShowForm(true);
+    }
   };
 
   return (
@@ -85,20 +147,54 @@ export default function App() {
           <DestinationStats
             total={destinations.length}
             showForm={showForm}
-            onToggleForm={() => setShowForm((prev) => !prev)}
+            onToggleForm={handleToggleForm}
             onClearAll={() => setDestinations([])}
-            onReset={fetchDestinations}
+            onReset={() => {
+              setSelectedTag('Semua');
+              setSearchQuery('');
+              fetchDestinations('Semua', '');
+            }}
           />
         </section>
 
+        <div className="filter-bar">
+          <div className="filter-tags">
+            {TAG_OPTIONS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className={`filter-chip ${selectedTag === tag ? 'active' : ''}`}
+                onClick={() => setSelectedTag(tag)}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+          <input
+            type="search"
+            className="filter-search"
+            placeholder="Cari destinasi atau lokasi..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
         {showForm && (
-          <DestinationForm onAddDestination={handleAddDestination} />
+          <DestinationForm
+            onAddDestination={handleAddDestination}
+            editingDestination={editingDestination}
+            onUpdateDestination={handleUpdateDestination}
+            onCancelEdit={() => {
+              setEditingDestination(null);
+              setShowForm(false);
+            }}
+          />
         )}
 
         {loading && <LoadingSkeleton />}
 
         {!loading && error && (
-          <ErrorMessage error={error} onRetry={fetchDestinations} />
+          <ErrorMessage error={error} onRetry={() => fetchDestinations()} />
         )}
 
         {!loading && !error && (
@@ -109,7 +205,12 @@ export default function App() {
           ) : (
             <div className={destinations.length <= 3 ? 'bento' : 'cards-grid'}>
               {destinations.map((place) => (
-                <DestinationCard key={place.id} place={place} />
+                <DestinationCard
+                  key={place.id}
+                  place={place}
+                  onEdit={handleStartEdit}
+                  onDelete={handleDeleteDestination}
+                />
               ))}
             </div>
           )
