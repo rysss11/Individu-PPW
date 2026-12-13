@@ -57,39 +57,6 @@ npm run dev
 | `POST` | `/destinations` | Menambahkan destinasi baru |
 | `PATCH` | `/destinations/:id` | Memperbarui data destinasi |
 | `DELETE` | `/destinations/:id` | Menghapus destinasi |
-
-## Dokumentasi Screenshot
-
-### 1. Database PostgreSQL, Model & Migrasi Prisma
-- **PostgreSQL & Tabel `destinations`**  
-  ![PostgreSQL Database](docs/screenshots/ss%20postgre.png)
-- **Schema Prisma (`schema.prisma`)**  
-  ![Schema Prisma](docs/screenshots/schema.png)
-- **Migrasi Awal (`npx prisma migrate dev`)**  
-  ![Prisma Migrate](docs/screenshots/migrate.png)
-- **Prisma Studio / Data Awal**  
-  ![Prisma Studio](docs/screenshots/prissma.png)
-
-### 2. Service Backend (`PrismaService` & `DestinationsService`)
-- **`PrismaService`**  
-  ![PrismaService](docs/screenshots/prismaservice.png)
-- **`DestinationsService`**  
-  ![DestinationsService](docs/screenshots/destinationservice.png)
-
-### 3. Pengujian CRUD & Persistensi (Postman)
-- **Create (`POST /destinations`)**  
-  ![Create](docs/screenshots/Create.png)
-- **Read (`GET /destinations`)**  
-  ![Read](docs/screenshots/Read.png)
-- **Update (`PATCH /destinations/:id`)**  
-  ![Update](docs/screenshots/Update.png)
-- **Delete (`DELETE /destinations/:id`)**  
-  ![Delete](docs/screenshots/Delete.png)
-- **Persistensi Setelah Server Restart**  
-  ![Restart Persistence](docs/screenshots/Restart.png)
-
-### 4. Tampilan Frontend (Desktop & Mobile)
-- **Tampilan Desktop**  
-  ![Tampilan Desktop](docs/screenshots/Tampilan%20Desktop.png)
-- **Tampilan Mobile**  
-  ![Tampilan Mobile](docs/screenshots/Tampilan%20Mobile.png)
+| `POST` | `/ai/draft-destination` | Membuat draf form destinasi dari teks bebas (dilindungi `ApiAccessGuard`) |
+| `POST` | `/ai/itinerary` | Membuat itinerary harian (`jj.mm`) berbasis AI untuk destinasi terpilih |
+| `POST` | `/ai/tips` | Membuat tips perjalanan terkategori berbasis AI untuk destinasi terpilih |

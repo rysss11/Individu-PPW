@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 
 const DEFAULT_IMAGE =
   'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=1000&q=80';
+const AI_ENDPOINT = 'http://localhost:3001/ai/draft-destination';
+const APP_API_TOKEN =
+  import.meta.env.VITE_APP_API_TOKEN || 'jelajah-local-token';
 
 export default function DestinationForm({
   onAddDestination,
@@ -14,6 +17,10 @@ export default function DestinationForm({
   const [tag, setTag] = useState('Alam');
   const [image, setImage] = useState('');
   const [description, setDescription] = useState('');
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [aiDraftNotice, setAiDraftNotice] = useState('');
 
   useEffect(() => {
     if (editingDestination) {
@@ -58,10 +65,86 @@ export default function DestinationForm({
     setTag('Alam');
     setImage('');
     setDescription('');
+    setAiPrompt('');
+    setAiDraftNotice('');
+    setAiError('');
+  };
+
+  const handleGenerateDraft = async () => {
+    const trimmed = aiPrompt.trim();
+    if (trimmed.length < 5) {
+      setAiError('Tuliskan minimal 5 karakter ide destinasi untuk AI.');
+      return;
+    }
+
+    setAiLoading(true);
+    setAiError('');
+    setAiDraftNotice('');
+
+    try {
+      const res = await fetch(AI_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-token': APP_API_TOKEN,
+        },
+        body: JSON.stringify({ prompt: trimmed }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = Array.isArray(data?.message)
+          ? data.message.join(', ')
+          : data?.message || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+
+      setName(data.name ?? '');
+      setLocation(data.location ?? '');
+      setTag(data.tag ?? 'Alam');
+      setImage(data.image ?? '');
+      setDescription(data.description ?? '');
+      setAiDraftNotice(
+        data.normalizedFallbackUsed
+          ? 'Draf AI diisi dengan nilai fallback aman. Silakan periksa & sunting sebelum menekan Tambah.'
+          : 'Draf AI berhasil diisi ke form. Periksa kembali lalu tekan Tambah untuk menyimpan ke database.',
+      );
+    } catch (err) {
+      setAiError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal menghubungi layanan AI di backend.',
+      );
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   return (
     <form className="dest-form" onSubmit={handleSubmit}>
+      {!editingDestination && (
+        <div className="ai-helper">
+          <div className="ai-helper-row">
+            <input
+              type="text"
+              placeholder="Ide destinasi untuk AI (mis. pantai pasir pink di pulau komodo)"
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn-ai"
+              onClick={handleGenerateDraft}
+              disabled={aiLoading}
+            >
+              {aiLoading ? 'Menyusun draf...' : 'Generate Draf AI'}
+            </button>
+          </div>
+          {aiError && <p className="ai-error">{aiError}</p>}
+          {aiDraftNotice && <p className="ai-notice">{aiDraftNotice}</p>}
+        </div>
+      )}
+
       <div className="form-row">
         <input
           type="text"

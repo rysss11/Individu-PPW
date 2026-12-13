@@ -42,7 +42,6 @@ main.container {
   min-height: 0;
 }
 
-/* ---------- Header ---------- */
 .header .container {
   display: flex;
   align-items: center;
@@ -100,7 +99,6 @@ main.container {
   padding-bottom: 1px;
 }
 
-/* ---------- Intro ---------- */
 .intro {
   display: flex;
   align-items: flex-end;
@@ -128,7 +126,6 @@ main.container {
   color: var(--muted);
 }
 
-/* ---------- Stats Bar ---------- */
 .stats-bar {
   display: flex;
   align-items: center;
@@ -186,7 +183,6 @@ main.container {
   background: var(--accent);
 }
 
-/* ---------- Form Tambah Data ---------- */
 .dest-form {
   background: #fff;
   border: 1px solid var(--line);
@@ -228,7 +224,166 @@ main.container {
   background: #fff;
 }
 
-/* ---------- Empty State ---------- */
+.ai-helper {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-helper-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.btn-ai {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn-ai:hover:not(:disabled) {
+  background: var(--ink);
+  color: #fff;
+}
+
+.btn-ai:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ai-notice {
+  margin: 0;
+  font-size: 12.5px;
+  color: #0f766e;
+}
+
+.ai-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: #dc2626;
+}
+
+.mobile-tabs {
+  display: none;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ai-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-bottom: 24px;
+}
+
+.ai-itinerary-row {
+  display: grid;
+  grid-template-columns: 1.8fr 0.7fr 1fr auto;
+  gap: 10px;
+}
+
+.ai-result-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ai-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ai-result-header h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 20px;
+}
+
+.ai-result-header p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.ai-badge-fallback {
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  white-space: nowrap;
+}
+
+.itinerary-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.itinerary-day-card,
+.tip-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--bg);
+}
+
+.day-pill,
+.tip-category {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.itinerary-day-card h3,
+.tip-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.itinerary-day-card ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.tip-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 .empty-state {
   flex: 1;
   display: flex;
@@ -242,7 +397,6 @@ main.container {
   font-size: 15px;
 }
 
-/* ---------- Bento & Cards Grid ---------- */
 .bento {
   flex: 1;
   min-height: 420px;
@@ -287,7 +441,8 @@ main.container {
     white-space: nowrap;
   }
   .form-row,
-  .form-row-bottom {
+  .form-row-bottom,
+  .ai-helper-row {
     grid-template-columns: 1fr;
   }
   .filter-bar {
@@ -301,6 +456,12 @@ main.container {
   .nav,
   .header-cta {
     display: none;
+  }
+  .mobile-tabs {
+    display: flex;
+  }
+  .ai-itinerary-row {
+    grid-template-columns: 1fr;
   }
   .bento {
     max-height: none;
@@ -317,7 +478,6 @@ main.container {
   }
 }
 
-/* ---------- Card ---------- */
 .card {
   position: relative;
   border-radius: 18px;
@@ -501,7 +661,6 @@ main.container {
   max-width: 400px;
 }
 
-/* ---------- Loading ---------- */
 .skeleton {
   border-radius: 18px;
   background: #e4e3de;
@@ -541,7 +700,6 @@ main.container {
   50% { opacity: 0.5; }
 }
 
-/* ---------- Error ---------- */
 .error-wrap {
   flex: 1;
   display: flex;
@@ -619,7 +777,6 @@ main.container {
   background: var(--accent);
 }
 
-/* ---------- Footer ---------- */
 .footer {
   border-top: 1px solid var(--line);
   padding: 12px 0;

@@ -6,13 +6,14 @@ import DestinationCard from './components/DestinationCard';
 import LoadingSkeleton from './components/LoadingSkeleton';
 import ErrorMessage from './components/ErrorMessage';
 import Footer from './components/Footer';
+import ItineraryPage from './components/ItineraryPage';
+import TipsPage from './components/TipsPage';
 
-// Endpoint API menuju Backend NestJS + Supabase (http://localhost:3001/destinations)
-// Jika ingin pakai mock lokal tanpa menyalakan backend, ubah menjadi: '/destinations.json'
 const API_ENDPOINT = 'http://localhost:3001/destinations';
 const TAG_OPTIONS = ['Semua', 'Laut', 'Gunung', 'Budaya', 'Alam'];
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState('destinasi');
   const [destinations, setDestinations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -133,87 +134,121 @@ export default function App() {
 
   return (
     <>
-      <Navbar />
+      <Navbar activeTab={activeTab} onChangeTab={setActiveTab} />
 
       <main className="container">
-        <section className="intro">
-          <div>
-            <h1>
-              Indonesia lagi <span>cantik-cantiknya.</span>
-            </h1>
-            <p>Jelajahi sekarang!</p>
-          </div>
-
-          <DestinationStats
-            total={destinations.length}
-            showForm={showForm}
-            onToggleForm={handleToggleForm}
-            onClearAll={() => setDestinations([])}
-            onReset={() => {
-              setSelectedTag('Semua');
-              setSearchQuery('');
-              fetchDestinations('Semua', '');
-            }}
-          />
-        </section>
-
-        <div className="filter-bar">
-          <div className="filter-tags">
-            {TAG_OPTIONS.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                className={`filter-chip ${selectedTag === tag ? 'active' : ''}`}
-                onClick={() => setSelectedTag(tag)}
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
-          <input
-            type="search"
-            className="filter-search"
-            placeholder="Cari destinasi atau lokasi..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+        <div className="mobile-tabs">
+          <button
+            type="button"
+            className={`filter-chip ${activeTab === 'destinasi' ? 'active' : ''}`}
+            onClick={() => setActiveTab('destinasi')}
+          >
+            Destinasi
+          </button>
+          <button
+            type="button"
+            className={`filter-chip ${activeTab === 'itinerary' ? 'active' : ''}`}
+            onClick={() => setActiveTab('itinerary')}
+          >
+            Itinerary
+          </button>
+          <button
+            type="button"
+            className={`filter-chip ${activeTab === 'tips' ? 'active' : ''}`}
+            onClick={() => setActiveTab('tips')}
+          >
+            Tips
+          </button>
         </div>
 
-        {showForm && (
-          <DestinationForm
-            onAddDestination={handleAddDestination}
-            editingDestination={editingDestination}
-            onUpdateDestination={handleUpdateDestination}
-            onCancelEdit={() => {
-              setEditingDestination(null);
-              setShowForm(false);
-            }}
-          />
+        {activeTab === 'itinerary' && (
+          <ItineraryPage destinations={destinations} />
         )}
 
-        {loading && <LoadingSkeleton />}
+        {activeTab === 'tips' && <TipsPage destinations={destinations} />}
 
-        {!loading && error && (
-          <ErrorMessage error={error} onRetry={() => fetchDestinations()} />
-        )}
+        {activeTab === 'destinasi' && (
+          <>
+            <section className="intro">
+              <div>
+                <h1>
+                  Indonesia lagi <span>cantik-cantiknya.</span>
+                </h1>
+                <p>Jelajahi sekarang!</p>
+              </div>
 
-        {!loading && !error && (
-          destinations.length === 0 ? (
-            <div className="empty-state">
-              <p>Belum ada data destinasi wisata</p>
+              <DestinationStats
+                total={destinations.length}
+                showForm={showForm}
+                onToggleForm={handleToggleForm}
+                onClearAll={() => setDestinations([])}
+                onReset={() => {
+                  setSelectedTag('Semua');
+                  setSearchQuery('');
+                  fetchDestinations('Semua', '');
+                }}
+              />
+            </section>
+
+            <div className="filter-bar">
+              <div className="filter-tags">
+                {TAG_OPTIONS.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    className={`filter-chip ${selectedTag === tag ? 'active' : ''}`}
+                    onClick={() => setSelectedTag(tag)}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                className="filter-search"
+                placeholder="Cari destinasi atau lokasi..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
             </div>
-          ) : (
-            <div className={destinations.length <= 3 ? 'bento' : 'cards-grid'}>
-              {destinations.map((place) => (
-                <DestinationCard
-                  key={place.id}
-                  place={place}
-                  onEdit={handleStartEdit}
-                  onDelete={handleDeleteDestination}
-                />
-              ))}
-            </div>
-          )
+
+            {showForm && (
+              <DestinationForm
+                onAddDestination={handleAddDestination}
+                editingDestination={editingDestination}
+                onUpdateDestination={handleUpdateDestination}
+                onCancelEdit={() => {
+                  setEditingDestination(null);
+                  setShowForm(false);
+                }}
+              />
+            )}
+
+            {loading && <LoadingSkeleton />}
+
+            {!loading && error && (
+              <ErrorMessage error={error} onRetry={() => fetchDestinations()} />
+            )}
+
+            {!loading && !error && (
+              destinations.length === 0 ? (
+                <div className="empty-state">
+                  <p>Belum ada data destinasi wisata</p>
+                </div>
+              ) : (
+                <div className={destinations.length <= 3 ? 'bento' : 'cards-grid'}>
+                  {destinations.map((place) => (
+                    <DestinationCard
+                      key={place.id}
+                      place={place}
+                      onEdit={handleStartEdit}
+                      onDelete={handleDeleteDestination}
+                    />
+                  ))}
+                </div>
+              )
+            )}
+          </>
         )}
       </main>
 
