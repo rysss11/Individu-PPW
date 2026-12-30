@@ -1,13 +1,11 @@
+import { ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../dist/app.module.js';
+
 let cachedHandler = null;
 
 async function getHandler() {
   if (cachedHandler) return cachedHandler;
-
-  const [{ ValidationPipe }, { NestFactory }, { AppModule }] = await Promise.all([
-    import('@nestjs/common'),
-    import('@nestjs/core'),
-    import('../dist/app.module.js'),
-  ]);
 
   const app = await NestFactory.create(AppModule);
 
@@ -32,7 +30,7 @@ async function getHandler() {
   return cachedHandler;
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   const expressHandler = await getHandler();
   return expressHandler(req, res);
-};
+}

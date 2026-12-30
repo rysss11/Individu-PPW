@@ -1,6 +1,7 @@
 {
   "name": "jelajah-backend-103022400030",
   "version": "0.0.1",
+  "type": "module",
   "description": "Backend NestJS + Prisma + Supabase untuk Katalog Destinasi Wisata Indonesia (Jelajah)",
   "author": "Nabilah Raissa Talanipa - 103022400030",
   "private": true,
