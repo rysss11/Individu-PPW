@@ -1,7 +1,31 @@
-export default function DestinationCard({ place, onEdit, onDelete }) {
+import { memo } from 'react';
+
+function buildUnsplashSrcSet(url) {
+  if (!url || !url.includes('images.unsplash.com')) return undefined;
+  const makeUrl = (w, q) => {
+    const u = new URL(url);
+    u.searchParams.set('w', String(w));
+    u.searchParams.set('q', String(q));
+    u.searchParams.set('auto', 'format');
+    return u.toString();
+  };
+  return `${makeUrl(480, 70)} 480w, ${makeUrl(800, 75)} 800w`;
+}
+
+function DestinationCard({ place, onEdit, onDelete, isPriority = false }) {
+  const srcSet = buildUnsplashSrcSet(place.image);
+
   return (
     <article className="card">
-      <img src={place.image} alt={place.name} loading="lazy" />
+      <img
+        src={place.image}
+        srcSet={srcSet}
+        sizes="(max-width: 860px) 92vw, 45vw"
+        alt={place.name}
+        loading={isPriority ? 'eager' : 'lazy'}
+        fetchPriority={isPriority ? 'high' : 'auto'}
+        decoding="async"
+      />
 
       <div className="card-top">
         <span className="card-tag">{place.tag}</span>
@@ -39,3 +63,5 @@ export default function DestinationCard({ place, onEdit, onDelete }) {
     </article>
   );
 }
+
+export default memo(DestinationCard);

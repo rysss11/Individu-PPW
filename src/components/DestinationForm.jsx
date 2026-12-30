@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
+import { validateDestinationInput } from '../utils/destinationUtils';
 
-const DEFAULT_IMAGE =
-  'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=1000&q=80';
 const AI_ENDPOINT = 'http://localhost:3001/ai/draft-destination';
 const APP_API_TOKEN =
   import.meta.env.VITE_APP_API_TOKEN || 'jelajah-local-token';
@@ -40,15 +39,19 @@ export default function DestinationForm({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim() || !location.trim() || !description.trim()) return;
-
-    const payload = {
-      name: name.trim(),
-      location: location.trim(),
+    const validation = validateDestinationInput({
+      name,
+      location,
       tag,
-      image: image.trim() || DEFAULT_IMAGE,
-      description: description.trim(),
-    };
+      image,
+      description,
+    });
+    if (!validation.valid) {
+      setAiError(validation.error);
+      return;
+    }
+
+    const payload = validation.data;
 
     if (editingDestination && onUpdateDestination) {
       onUpdateDestination(editingDestination.id, payload);

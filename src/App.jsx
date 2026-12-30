@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import DestinationStats from './components/DestinationStats';
 import DestinationForm from './components/DestinationForm';
@@ -8,6 +8,7 @@ import ErrorMessage from './components/ErrorMessage';
 import Footer from './components/Footer';
 import ItineraryPage from './components/ItineraryPage';
 import TipsPage from './components/TipsPage';
+import { paginateDestinations } from './utils/destinationUtils';
 
 const API_ENDPOINT = 'http://localhost:3001/destinations';
 const TAG_OPTIONS = ['Semua', 'Laut', 'Gunung', 'Budaya', 'Alam'];
@@ -21,36 +22,48 @@ export default function App() {
   const [editingDestination, setEditingDestination] = useState(null);
   const [selectedTag, setSelectedTag] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
-
-  const fetchDestinations = async (tag = selectedTag, search = searchQuery) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const params = new URLSearchParams();
-      if (tag && tag !== 'Semua') params.set('tag', tag);
-      if (search.trim()) params.set('search', search.trim());
-
-      const queryString = params.toString();
-      const url = queryString ? `${API_ENDPOINT}?${queryString}` : API_ENDPOINT;
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status} — ${url}`);
-      }
-
-      const data = await response.json();
-      setDestinations(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
-    fetchDestinations(selectedTag, searchQuery);
-  }, [selectedTag, searchQuery]);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const fetchDestinations = useCallback(
+    async (tag = selectedTag, search = debouncedSearch) => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const params = new URLSearchParams();
+        if (tag && tag !== 'Semua') params.set('tag', tag);
+        if (search.trim()) params.set('search', search.trim());
+        const query = params.toString();
+        const url = query ? `${API_ENDPOINT}?${query}` : API_ENDPOINT;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} — ${url}`);
+        }
+
+        const data = await response.json();
+        setDestinations(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [selectedTag, debouncedSearch],
+  );
+
+  useEffect(() => {
+    fetchDestinations(selectedTag, debouncedSearch);
+  }, [selectedTag, debouncedSearch, fetchDestinations]);
 
   const handleAddDestination = async (newPlace) => {
     if (API_ENDPOINT.startsWith('http')) {
@@ -100,37 +113,48 @@ export default function App() {
     }
   };
 
-  const handleDeleteDestination = async (place) => {
-    try {
-      const res = await fetch(`${API_ENDPOINT}/${place.id}`, {
-        method: 'DELETE',
-      });
-      if (!res.ok) {
-        throw new Error(`Gagal menghapus data (HTTP ${res.status})`);
+  const handleDeleteDestination = useCallback(
+    async (place) => {
+      try {
+        const res = await fetch(`${API_ENDPOINT}/${place.id}`, {
+          method: 'DELETE',
+        });
+        if (!res.ok) {
+          throw new Error(`Gagal menghapus data (HTTP ${res.status})`);
+        }
+        setDestinations((prev) => prev.filter((item) => item.id !== place.id));
+        if (editingDestination?.id === place.id) {
+          setEditingDestination(null);
+          setShowForm(false);
+        }
+      } catch (err) {
+        setError(err.message);
       }
-      setDestinations((prev) => prev.filter((item) => item.id !== place.id));
-      if (editingDestination?.id === place.id) {
-        setEditingDestination(null);
-        setShowForm(false);
-      }
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+    },
+    [editingDestination],
+  );
 
-  const handleStartEdit = (place) => {
+  const handleStartEdit = useCallback((place) => {
     setEditingDestination(place);
     setShowForm(true);
-  };
+  }, []);
 
-  const handleToggleForm = () => {
-    if (showForm) {
-      setEditingDestination(null);
-      setShowForm(false);
-    } else {
-      setShowForm(true);
-    }
-  };
+  const handleToggleForm = useCallback(() => {
+    setShowForm((prev) => {
+      if (prev) setEditingDestination(null);
+      return !prev;
+    });
+  }, []);
+
+  const paginated = useMemo(
+    () => paginateDestinations(destinations, page, 6),
+    [destinations, page],
+  );
+
+  const gridClassName = useMemo(
+    () => (paginated.items.length <= 3 ? 'bento' : 'cards-grid'),
+    [paginated.items.length],
+  );
 
   return (
     <>
@@ -197,7 +221,10 @@ export default function App() {
                     key={tag}
                     type="button"
                     className={`filter-chip ${selectedTag === tag ? 'active' : ''}`}
-                    onClick={() => setSelectedTag(tag)}
+                    onClick={() => {
+                    setSelectedTag(tag);
+                    setPage(1);
+                  }}
                   >
                     {tag}
                   </button>
@@ -236,16 +263,30 @@ export default function App() {
                   <p>Belum ada data destinasi wisata</p>
                 </div>
               ) : (
-                <div className={destinations.length <= 3 ? 'bento' : 'cards-grid'}>
-                  {destinations.map((place) => (
-                    <DestinationCard
-                      key={place.id}
-                      place={place}
-                      onEdit={handleStartEdit}
-                      onDelete={handleDeleteDestination}
-                    />
-                  ))}
-                </div>
+                <>
+                  <div className={gridClassName}>
+                    {paginated.items.map((place, index) => (
+                      <DestinationCard
+                        key={place.id}
+                        place={place}
+                        isPriority={index === 0}
+                        onEdit={handleStartEdit}
+                        onDelete={handleDeleteDestination}
+                      />
+                    ))}
+                  </div>
+                  {paginated.hasMore && (
+                    <div className="load-more-wrap">
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        onClick={() => setPage((prev) => prev + 1)}
+                      >
+                        Muat lebih banyak ({paginated.remaining} tersisa)
+                      </button>
+                    </div>
+                  )}
+                </>
               )
             )}
           </>

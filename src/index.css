@@ -384,6 +384,12 @@ main.container {
   line-height: 1.5;
 }
 
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 24px;
+}
+
 .empty-state {
   flex: 1;
   display: flex;
