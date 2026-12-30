@@ -9,7 +9,10 @@ import {
 export class ApiAccessGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
-    const expectedToken = process.env.APP_API_TOKEN || 'jelajah-local-token';
+    const expectedToken = process.env.APP_API_TOKEN;
+    if (!expectedToken) {
+      throw new UnauthorizedException('Konfigurasi APP_API_TOKEN belum diatur');
+    }
 
     const headerToken = request.headers['x-api-token'];
     const authHeader = request.headers['authorization'];

@@ -9,8 +9,9 @@ import Footer from './components/Footer';
 import ItineraryPage from './components/ItineraryPage';
 import TipsPage from './components/TipsPage';
 import { paginateDestinations } from './utils/destinationUtils';
+import { API_BASE_URL } from './config/api';
 
-const API_ENDPOINT = 'http://localhost:3001/destinations';
+const API_ENDPOINT = `${API_BASE_URL}/destinations`;
 const TAG_OPTIONS = ['Semua', 'Laut', 'Gunung', 'Budaya', 'Alam'];
 
 export default function App() {

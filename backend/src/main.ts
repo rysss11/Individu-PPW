@@ -11,7 +11,13 @@ try {
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.enableCors();
+  const corsOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
+    : true;
+
+  app.enableCors({
+    origin: corsOrigins,
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -21,7 +27,8 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(3001);
-  console.log('Backend NestJS berjalan di http://localhost:3001');
+  const port = process.env.PORT ?? 3001;
+  await app.listen(port);
+  console.log(`Backend NestJS berjalan di port ${port}`);
 }
 bootstrap();

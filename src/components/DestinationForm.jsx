@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { validateDestinationInput } from '../utils/destinationUtils';
+import { API_BASE_URL, APP_API_TOKEN } from '../config/api';
 
-const AI_ENDPOINT = 'http://localhost:3001/ai/draft-destination';
-const APP_API_TOKEN =
-  import.meta.env.VITE_APP_API_TOKEN || 'jelajah-local-token';
+const AI_ENDPOINT = `${API_BASE_URL}/ai/draft-destination`;
 
 export default function DestinationForm({
   onAddDestination,

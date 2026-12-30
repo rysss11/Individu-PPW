@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
+import { API_BASE_URL, APP_API_TOKEN } from '../config/api';
 
-const TIPS_ENDPOINT = 'http://localhost:3001/ai/tips';
-const APP_API_TOKEN =
-  import.meta.env.VITE_APP_API_TOKEN || 'jelajah-local-token';
+const TIPS_ENDPOINT = `${API_BASE_URL}/ai/tips`;
 
 export default function TipsPage({ destinations }) {
   const [topic, setTopic] = useState(destinations[0]?.name || '');

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
+import { API_BASE_URL, APP_API_TOKEN } from '../config/api';
 
-const ITINERARY_ENDPOINT = 'http://localhost:3001/ai/itinerary';
-const APP_API_TOKEN =
-  import.meta.env.VITE_APP_API_TOKEN || 'jelajah-local-token';
+const ITINERARY_ENDPOINT = `${API_BASE_URL}/ai/itinerary`;
 
 export default function ItineraryPage({ destinations }) {
   const [destination, setDestination] = useState(destinations[0]?.name || '');
