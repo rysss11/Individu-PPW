@@ -1,8 +1,8 @@
-import { ValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from '../src/app.module.js';
+const { ValidationPipe } = require('@nestjs/common');
+const { NestFactory } = require('@nestjs/core');
+const { AppModule } = require('../dist/app.module.js');
 
-let cachedHandler: ((req: unknown, res: unknown) => void) | null = null;
+let cachedHandler = null;
 
 async function getHandler() {
   if (cachedHandler) return cachedHandler;
@@ -30,7 +30,7 @@ async function getHandler() {
   return cachedHandler;
 }
 
-export default async function handler(req: unknown, res: unknown) {
+module.exports = async function handler(req, res) {
   const expressHandler = await getHandler();
-  return expressHandler!(req, res);
-}
+  return expressHandler(req, res);
+};
